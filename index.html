@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EASA Part-FCL.050 Electronic Pilot Logbook</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Estilos base y scrollbar */
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Estilos específicos para la vista oficial EASA AMC1 FCL.050 */
+    .easa-sheet {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+      border: 1px solid #cbd5e1;
+      margin-bottom: 2rem;
+      padding: 12mm 10mm;
+      box-sizing: border-box;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .easa-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 7.5pt;
+      line-height: 1.15;
+      color: #000;
+    }
+
+    .easa-table th,
+    .easa-table td {
+      border: 1px solid #1e293b;
+      padding: 3px 4px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .easa-table th {
+      background-color: #f1f5f9;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 6.5pt;
+    }
+
+    .easa-table .col-num {
+      background-color: #e2e8f0;
+      font-weight: 700;
+      font-size: 7pt;
+    }
+
+    .easa-table td.text-left-cell {
+      text-align: left;
+    }
+
+    .easa-table tr.zebra-row:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    .easa-table tr.totals-row td {
+      background-color: #f1f5f9;
+      font-weight: 700;
+      border-top: 1.5px solid #000;
+    }
+
+    /* Reglas estrictas de impresión A4 Apaisado */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #print-container {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+      }
+
+      .easa-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        page-break-after: always;
+        break-after: page;
+        overflow: visible !important;
+      }
+
+      .easa-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .easa-table {
+        font-size: 7pt !important;
+      }
+
+      .easa-table th {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        background-color: #e2e8f0 !important;
+      }
+
+      .easa-table tr.totals-row td {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        background-color: #f1f5f9 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Top Navigation Bar -->
+  <header class="no-print sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800 shadow-md">
+    <div class="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+        <!-- Brand and Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-600 flex items-center justify-center shadow-inner">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight">EASA Part-FCL.050 Logbook</h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-sky-500/20 text-sky-300 border border-sky-500/30">AMC1 FCL.050</span>
+            </div>
+            <p class="text-xs text-slate-400">Pilot: <span id="header-pilot-name" class="text-slate-200 font-medium">Pilot Name</span></p>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex items-center bg-slate-800/80 p-1 rounded-xl border border-slate-700/70">
+          <button type="button" onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-sky-600 text-white shadow cursor-pointer">
+            Logbook &amp; Totals
+          </button>
+          <button type="button" onclick="switchTab('print')" id="tab-print" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-all cursor-pointer">
+            Print / EASA PDF
+          </button>
+          <button type="button" onclick="switchTab('settings')" id="tab-settings" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-all cursor-pointer">
+            Import / Backup
+          </button>
+        </nav>
+
+        <!-- Quick Actions & Theme Toggle -->
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openFlightModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow transition-all cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            Add Flight
+          </button>
+          <button type="button" id="logout-btn" onclick="logoutUser()" title="Sign out" class="hidden inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-600/90 text-slate-300 hover:text-white text-xs font-medium border border-slate-700 transition-colors cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            Logout
+          </button>
+          <button type="button" onclick="toggleTheme()" title="Toggle light/dark theme" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors cursor-pointer">
+            <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- AUTH OVERLAY (LOGIN / REGISTER) -->
+  <div id="auth-overlay" class="no-print fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md p-6 sm:p-8 space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-sky-600 flex items-center justify-center shadow-inner">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">EASA Part-FCL.050 Logbook</h2>
+          <p id="auth-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Sign in to access your private cloud logbook</p>
+        </div>
+      </div>
+
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <div id="auth-error" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300"></div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Email</label>
+          <input type="email" id="auth-email" required placeholder="pilot@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Password</label>
+          <input type="password" id="auth-password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold shadow transition-all cursor-pointer">
+          Sign In
+        </button>
+      </form>
+
+      <div class="text-center text-xs text-slate-500 dark:text-slate-400">
+        <span id="auth-toggle-text">Don't have an account?</span>
+        <button type="button" onclick="toggleAuthMode()" id="auth-toggle-btn" class="ml-1 font-semibold text-sky-600 dark:text-sky-400 hover:underline cursor-pointer">
+          Create one
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-intrusive Toast Notifications -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- VIEW 1: DASHBOARD & INTERACTIVE LOGBOOK TABLE -->
+  <main id="view-dashboard" class="no-print max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+
+    <!-- Primary KPI Summary Cards -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-3">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Flight Time</span>
+        <div id="stat-total" class="mt-1 text-2xl font-bold font-mono-num text-sky-600 dark:text-sky-400">00:00</div>
+        <span id="stat-flights-count" class="text-xs text-slate-400">0 flights</span>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">PIC</span>
+        <div id="stat-pic" class="mt-1 text-2xl font-bold font-mono-num text-emerald-600 dark:text-emerald-400">00:00</div>
+        <span class="text-xs text-slate-400">Pilot-in-Command</span>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Co-Pilot</span>
+        <div id="stat-copilot" class="mt-1 text-2xl font-bold font-mono-num text-sky-600 dark:text-sky-400">00:00</div>
+        <span class="text-xs text-slate-400">Co-Pilot Time</span>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Dual Received</span>
+        <div id="stat-dual" class="mt-1 text-2xl font-bold font-mono-num text-indigo-600 dark:text-indigo-400">00:00</div>
+        <span class="text-xs text-slate-400">Dual Instruction</span>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Instructor</span>
+        <div id="stat-instructor" class="mt-1 text-2xl font-bold font-mono-num text-teal-600 dark:text-teal-400">00:00</div>
+        <span class="text-xs text-slate-400">FI / Instruction</span>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Cross-Country</span>
+        <div id="stat-xc" class="mt-1 text-2xl font-bold font-mono-num text-amber-600 dark:text-amber-400">00:00</div>
+        <span id="stat-xc-sub" class="text-xs text-slate-400">PIC: 00:00</span>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">IFR Time</span>
+        <div id="stat-ifr" class="mt-1 text-2xl font-bold font-mono-num text-purple-600 dark:text-purple-400">00:00</div>
+        <span class="text-xs text-slate-400">Operational IFR</span>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Night Time</span>
+        <div id="stat-night" class="mt-1 text-2xl font-bold font-mono-num text-slate-700 dark:text-slate-200">00:00</div>
+        <span id="stat-fstd" class="text-xs text-slate-400">FSTD: 00:00</span>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm col-span-2 sm:col-span-1">
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Landings</span>
+        <div id="stat-landings" class="mt-1 text-2xl font-bold font-mono-num text-slate-800 dark:text-white">0</div>
+        <span id="stat-landings-sub" class="text-xs text-slate-400">Day: 0 · Night: 0</span>
+      </div>
+    </section>
+
+    <!-- Collapsible Aircraft Breakdown -->
+    <details class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <summary class="flex items-center justify-between px-5 py-3.5 cursor-pointer select-none list-none hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+        <div class="flex items-center gap-3">
+          <svg class="w-4 h-4 text-slate-500 transition-transform duration-200 group-open:rotate-90" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+          <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Aircraft Breakdown</span>
+          <span id="aircraft-summary-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 aircraft</span>
+        </div>
+        <div class="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+          <span>Single Pilot SE: <strong id="stat-se" class="font-mono-num text-slate-800 dark:text-slate-200">00:00</strong></span>
+          <span>Single Pilot ME: <strong id="stat-me" class="font-mono-num text-slate-800 dark:text-slate-200">00:00</strong></span>
+        </div>
+      </summary>
+      <div class="px-5 pb-4 pt-2 border-t border-slate-200 dark:border-slate-800">
+        <div id="aircraft-breakdown" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+      </div>
+    </details>
+
+    <!-- Search, Filters, and Quick Export Bar -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+          <div class="relative flex-1 max-w-xs">
+            <input type="text" id="search-input" oninput="renderFlightsTable()" placeholder="Search date, route, tail, PIC, remarks..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <select id="filter-aircraft" onchange="renderFlightsTable()" class="px-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="">All Aircraft</option>
+          </select>
+          <select id="filter-function" onchange="renderFlightsTable()" class="px-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="">All Pilot Functions</option>
+            <option value="PIC">PIC Only</option>
+            <option value="DUAL">Dual Only</option>
+            <option value="INSTR">Instructor Only</option>
+            <option value="XC">Cross-Country</option>
+            <option value="IFR">IFR Time</option>
+            <option value="NIGHT">Night Time</option>
+          </select>
+          <button type="button" id="sort-order-btn" onclick="toggleSortOrder()" class="px-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-medium cursor-pointer">
+            Newest First ↓
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer">
+            Export CSV
+          </button>
+          <button type="button" onclick="exportJSON()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer">
+            Backup JSON
+          </button>
+          <button type="button" onclick="switchTab('print')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer">
+            Print / EASA PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Flights Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider">
+              <th class="py-3 px-3 font-semibold">#</th>
+              <th class="py-3 px-3 font-semibold">Date</th>
+              <th class="py-3 px-3 font-semibold">Departure / Arrival</th>
+              <th class="py-3 px-3 font-semibold">Aircraft</th>
+              <th class="py-3 px-3 font-semibold text-right">Total</th>
+              <th class="py-3 px-3 font-semibold text-right">PIC</th>
+              <th class="py-3 px-3 font-semibold text-right">Co-Pilot</th>
+              <th class="py-3 px-3 font-semibold text-right">Dual</th>
+              <th class="py-3 px-3 font-semibold text-right">Instr</th>
+              <th class="py-3 px-3 font-semibold text-right">X.C.</th>
+              <th class="py-3 px-3 font-semibold text-right">IFR</th>
+              <th class="py-3 px-3 font-semibold text-right">Night</th>
+              <th class="py-3 px-3 font-semibold text-center">Landings (D/N)</th>
+              <th class="py-3 px-3 font-semibold">Name PIC</th>
+              <th class="py-3 px-3 font-semibold">Remarks</th>
+              <th class="py-3 px-3 font-semibold text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="flights-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- VIEW 2: OFFICIAL EASA PART-FCL.050 PRINT / PDF VIEW -->
+  <section id="view-print" class="hidden max-w-[1200px] mx-auto px-4 py-6">
+    <div class="no-print bg-white dark:bg-slate-900 rounded-2xl p-4 mb-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 class="text-base font-bold text-slate-800 dark:text-white">Official Print Preview — EASA AMC1 FCL.050</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Paginated landscape format with all regulatory columns, carried-forward totals, and cumulative totals per sheet.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <label class="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+          Rows per page:
+          <select id="print-rows-per-page" onchange="renderPrintView()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs">
+            <option value="14">14 rows / page</option>
+            <option value="16" selected>16 rows / page</option>
+            <option value="18">18 rows / page</option>
+          </select>
+        </label>
+        <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold shadow cursor-pointer">
+          Print / Save as Official PDF
+        </button>
+      </div>
+    </div>
+    <div id="print-container"></div>
+  </section>
+
+  <!-- VIEW 3: SETTINGS, IMPORT & BACKUP -->
+  <section id="view-settings" class="no-print hidden max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+      <h2 class="text-base font-bold text-slate-800 dark:text-white">Logbook Holder Details (EASA FCL.050 Header)</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Pilot Full Name</label>
+          <input type="text" id="cfg-pilot-name" placeholder="Pilot Name" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Licence Number (optional)</label>
+          <input type="text" id="cfg-pilot-license" placeholder="License No." class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button type="button" onclick="saveProfileSettings()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+          Save Pilot Details
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+      <h2 class="text-base font-bold text-slate-800 dark:text-white">Import Flights (MyFlightbook CSV, EASA CSV, or JSON Backup)</h2>
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        You can import CSV files exported from MyFlightbook (in <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">HH:MM</code> or decimal format) or restore a full <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">.json</code> backup from this app.
+      </p>
+      <div class="flex flex-wrap items-center gap-4 pt-2">
+        <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold cursor-pointer shadow-sm">
+          Select File (.csv / .json)
+          <input type="file" id="import-file-input" accept=".csv,.json,.txt" onchange="handleFileImport(event)" class="hidden" />
+        </label>
+        <select id="import-mode" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+          <option value="replace">Replace current logbook with file</option>
+          <option value="append">Append flights to existing logbook</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+      <h2 class="text-base font-bold text-slate-800 dark:text-white">Backups &amp; Factory Reset</h2>
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        Use <strong>Save Logbook</strong> to download a self-contained HTML copy with all flights embedded for any cloud service (iCloud, Google Drive, Dropbox, etc.).
+      </p>
+      <div class="flex flex-wrap gap-3 pt-1">
+        <button type="button" onclick="exportPortableHTML()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+          Save Logbook (Portable HTML)
+        </button>
+        <button type="button" onclick="exportJSON()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+          Download Full JSON Backup
+        </button>
+        <button type="button" onclick="exportCSV()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+          Download CSV (HH:MM)
+        </button>
+        <button type="button" onclick="requestConfirmLoadSample()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+          Load Generic Demo Flights
+        </button>
+        <button type="button" onclick="requestConfirmClearAll()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+          Clear All Flights
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL FOR ADDING / EDITING FLIGHTS -->
+  <div id="flight-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto">
+      <div class="sticky top-0 z-10 bg-white dark:bg-slate-900 px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 id="modal-title" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Log New Flight (EASA FCL.050)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Enter times in <span class="font-mono-num font-semibold">HH:MM</span> format (e.g. <span class="font-mono-num">1:30</span>).</p>
+        </div>
+        <button type="button" onclick="closeFlightModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">✕</button>
+      </div>
+      <form id="flight-form" onsubmit="saveFlightForm(event)" class="p-6 space-y-5 text-xs sm:text-sm">
+        <input type="hidden" id="f-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">1. Date *</label>
+            <input type="date" id="f-date" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">4. Make, Model, Variant *</label>
+            <input type="text" id="f-model" required placeholder="CESSNA 172M" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">4. Registration *</label>
+            <input type="text" id="f-reg" required placeholder="EC-HOD" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 uppercase font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">7. Name PIC *</label>
+            <input type="text" id="f-pic-name" required placeholder="Pilot Name / Instructor" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">2. Departure Place</label>
+            <input type="text" id="f-dep-place" maxlength="8" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 uppercase font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">2. Departure Time</label>
+            <input type="text" id="f-dep-time" oninput="autoCalcDuration()" maxlength="5" placeholder="09:00" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">3. Arrival Place</label>
+            <input type="text" id="f-arr-place" maxlength="8" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 uppercase font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">3. Arrival Time</label>
+            <input type="text" id="f-arr-time" oninput="autoCalcDuration()" maxlength="5" placeholder="10:30" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono-num" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-sky-600 dark:text-sky-400 mb-1">6. Total Flight Time *</label>
+            <input type="text" id="f-total" required placeholder="0:00" class="w-full px-3 py-2 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-300 dark:border-sky-800 font-mono-num font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">5. Single Pilot SE</label>
+            <input type="text" id="f-se" placeholder="0:00" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">5. Single Pilot ME</label>
+            <input type="text" id="f-me" placeholder="0:00" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Multi-Pilot Time</label>
+            <input type="text" id="f-mp" placeholder="0:00" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-amber-600 dark:text-amber-400 mb-1">Cross-Country (X.C.)</label>
+            <input type="text" id="f-xc" placeholder="0:00" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-num" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
+          <div>
+            <label class="block text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-1">10. Func: PIC</label>
+            <input type="text" id="f-pic" placeholder="0:00" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-indigo-600 dark:text-indigo-400 mb-1">10. Func: Dual</label>
+            <input type="text" id="f-dual" placeholder="0:00" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">10. Co-Pilot</label>
+            <input type="text" id="f-copilot" placeholder="0:00" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">10. Instructor</label>
+            <input type="text" id="f-instructor" placeholder="0:00" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-purple-600 dark:text-purple-400 mb-1">9. Cond: IFR</label>
+            <input type="text" id="f-ifr" placeholder="0:00" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">9. Cond: Night</label>
+            <input type="text" id="f-night" placeholder="0:00" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono-num" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">8. Day Take-offs</label>
+            <input type="number" id="f-to-day" min="0" value="1" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">8. Night Take-offs</label>
+            <input type="number" id="f-to-night" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">8. Day Landings</label>
+            <input type="number" id="f-ldg-day" min="0" value="1" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">8. Night Landings</label>
+            <input type="number" id="f-ldg-night" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">11. FSTD Type</label>
+            <input type="text" id="f-fstd-type" placeholder="FNPT II" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">11. FSTD Time</label>
+            <input type="text" id="f-fstd-time" placeholder="0:00" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono-num" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">12. Remarks and Endorsements</label>
+          <input type="text" id="f-remarks" placeholder="e.g. Time Building VFR / Instructor: ... / PPL Solo" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="closeFlightModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold shadow cursor-pointer">
+            Save Flight
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CUSTOM CONFIRMATION MODAL -->
+  <div id="confirm-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-md w-full p-6 space-y-4">
+      <h3 id="confirm-title" class="text-base font-bold text-slate-900 dark:text-white">Confirm Action</h3>
+      <p id="confirm-message" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300"></p>
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-medium cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" id="confirm-action-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'easa_fcl050_logbook_flights_v1';
+    const PROFILE_KEY = 'easa_fcl050_logbook_profile_v1';
+    const THEME_KEY   = 'easa_fcl050_theme_v1';
+
+    // EMBEDDED_PORTABLE_DATA_START
+    const EMBEDDED_LOGBOOK_DATA = null;
+    // EMBEDDED_PORTABLE_DATA_END
+
+    const DEMO_FLIGHTS = [
+      { id: 'demo_1', date: '2026-06-01', depPlace: 'LEMD', depTime: '09:00', arrPlace: 'LEMD', arrTime: '10:00', model: 'CESSNA 172S', reg: 'EC-ABC', se: '1:00', me: '', mp: '', xc: '', total: '1:00', picName: 'Flight Instructor', toDay: 2, toNight: 0, ldgDay: 2, ldgNight: 0, night: '', ifr: '', pic: '', copilot: '', dual: '1:00', instr: '', fstdType: '', fstdTime: '', remarks: 'Demo Dual Circuit Training' },
+      { id: 'demo_2', date: '2026-06-05', depPlace: 'LEMD', depTime: '11:00', arrPlace: 'LETO', arrTime: '11:45', model: 'CESSNA 172S', reg: 'EC-ABC', se: '0:45', me: '', mp: '', xc: '0:45', total: '0:45', picName: 'Pilot Name', toDay: 1, toNight: 0, ldgDay: 1, ldgNight: 0, night: '', ifr: '', pic: '0:45', copilot: '', dual: '', instr: '', fstdType: '', fstdTime: '', remarks: 'Demo Solo Cross-Country Leg 1' },
+      { id: 'demo_3', date: '2026-06-05', depPlace: 'LETO', depTime: '12:15', arrPlace: 'LEMD', arrTime: '13:00', model: 'CESSNA 172S', reg: 'EC-ABC', se: '0:45', me: '', mp: '', xc: '0:45', total: '0:45', picName: 'Pilot Name', toDay: 1, toNight: 0, ldgDay: 1, ldgNight: 0, night: '', ifr: '', pic: '0:45', copilot: '', dual: '', instr: '', fstdType: '', fstdTime: '', remarks: 'Demo Solo Cross-Country Leg 2' }
+    ];
+
+    let flights = [];
+    let profile = {
+      name: 'Pilot Name',
+      license: ''
+    };
+    let sortOrder = 'desc';
+    let confirmCallback = null;
+
+    function cleanStringField(val) {
+      if (val === undefined || val === null) return '';
+      const s = String(val).trim();
+      if (s === 'undefined' || s === 'null' || s === 'NaN') return '';
+      return s;
+    }
+
+    function parseTimeToMinutes(val) {
+      if (val === undefined || val === null) return 0;
+      const str = String(val).trim();
+      if (!str || str === '0' || str === '0:00' || str === '00:00' || str === 'undefined' || str === 'null' || str === 'NaN') return 0;
+
+      if (str.includes(':')) {
+        const parts = str.split(':');
+        const h = parseInt(parts[0], 10) || 0;
+        const m = parseInt(parts[1], 10) || 0;
+        return h * 60 + m;
+      }
+
+      const num = parseFloat(str.replace(',', '.'));
+      if (!isNaN(num)) {
+        return Math.round(num * 60);
+      }
+      return 0;
+    }
+
+    function formatMinutesToHHMM(totalMins, emptyIfZero = false) {
+      if (!totalMins || totalMins <= 0) {
+        return emptyIfZero ? '' : '0:00';
+      }
+      const h = Math.floor(totalMins / 60);
+      const m = totalMins % 60;
+      return `${h}:${String(m).padStart(2, '0')}`;
+    }
+
+    function formatMinutesToPaddedHHMM(totalMins) {
+      if (!totalMins || totalMins <= 0) return '00:00';
+      const h = Math.floor(totalMins / 60);
+      const m = totalMins % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function formatDateEU(isoDate) {
+      if (!isoDate) return '';
+      const parts = String(isoDate).split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function normalizeHHMMInput(val) {
+      const mins = parseTimeToMinutes(val);
+      return mins > 0 ? formatMinutesToHHMM(mins, false) : '';
+    }
+
+    function normalizeClockTime(val) {
+      if (!val) return '';
+      const cleaned = cleanStringField(val).replace(/\b(LT|UTC|Z|LOCAL)\b/gi, '').trim();
+      const match = cleaned.match(/^(\d{1,2}):(\d{2})$/);
+      if (!match) return cleaned;
+      const h = parseInt(match[1], 10);
+      const m = parseInt(match[2], 10);
+      if (h < 0 || h > 23 || m < 0 || m > 59) return cleaned;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function computeMinutesFromDepArr(depTime, arrTime) {
+      const normDep = normalizeClockTime(depTime);
+      const normArr = normalizeClockTime(arrTime);
+      if (!/^\d{2}:\d{2}$/.test(normDep) || !/^\d{2}:\d{2}$/.test(normArr)) {
+        return null;
+      }
+      const m1 = parseTimeToMinutes(normDep);
+      let m2 = parseTimeToMinutes(normArr);
+      if (m2 < m1) m2 += 24 * 60;
+      const diff = m2 - m1;
+      if (diff <= 0 || diff > 24 * 60) return null;
+      return diff;
+    }
+
+    function sanitizeFlightRecord(raw, idx = 0) {
+      const item = raw || {};
+      const totalM = parseTimeToMinutes(item.total);
+      return {
+        id: cleanStringField(item.id) || `f_${Date.now()}_${idx}`,
+        date: cleanStringField(item.date),
+        depPlace: cleanStringField(item.depPlace).toUpperCase(),
+        depTime: normalizeClockTime(item.depTime),
+        arrPlace: cleanStringField(item.arrPlace).toUpperCase(),
+        arrTime: normalizeClockTime(item.arrTime),
+        model: cleanStringField(item.model).toUpperCase(),
+        reg: cleanStringField(item.reg).toUpperCase(),
+        se: normalizeHHMMInput(item.se),
+        me: normalizeHHMMInput(item.me),
+        mp: normalizeHHMMInput(item.mp),
+        xc: normalizeHHMMInput(item.xc),
+        total: formatMinutesToHHMM(totalM, false),
+        picName: cleanStringField(item.picName),
+        toDay: parseInt(item.toDay, 10) || 0,
+        toNight: parseInt(item.toNight, 10) || 0,
+        ldgDay: parseInt(item.ldgDay, 10) || 0,
+        ldgNight: parseInt(item.ldgNight, 10) || 0,
+        night: normalizeHHMMInput(item.night),
+        ifr: normalizeHHMMInput(item.ifr),
+        pic: normalizeHHMMInput(item.pic),
+        copilot: normalizeHHMMInput(item.copilot),
+        dual: normalizeHHMMInput(item.dual),
+        instr: normalizeHHMMInput(item.instr),
+        fstdType: cleanStringField(item.fstdType),
+        fstdTime: normalizeHHMMInput(item.fstdTime),
+        remarks: cleanStringField(item.remarks)
+      };
+    }
+
+    function loadState() {
+      let loadedFromStorage = false;
+
+      try {
+        const savedProfile = localStorage.getItem(PROFILE_KEY);
+        if (savedProfile) {
+          const parsedProfile = JSON.parse(savedProfile);
+          if (parsedProfile && typeof parsedProfile === 'object') {
+            profile = { ...profile, ...parsedProfile };
+          }
+        } else if (EMBEDDED_LOGBOOK_DATA && EMBEDDED_LOGBOOK_DATA.profile) {
+          profile = { ...profile, ...EMBEDDED_LOGBOOK_DATA.profile };
+          localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+        }
+
+        const savedFlights = localStorage.getItem(STORAGE_KEY);
+        if (savedFlights !== null) {
+          const parsedFlights = JSON.parse(savedFlights);
+          flights = Array.isArray(parsedFlights)
+            ? parsedFlights.map((item, idx) => sanitizeFlightRecord(item, idx))
+            : [];
+          loadedFromStorage = true;
+        }
+      } catch (e) {
+        console.error('Error loading local data:', e);
+      }
+
+      if ((!loadedFromStorage || flights.length === 0) && EMBEDDED_LOGBOOK_DATA && Array.isArray(EMBEDDED_LOGBOOK_DATA.flights) && EMBEDDED_LOGBOOK_DATA.flights.length > 0) {
+        flights = EMBEDDED_LOGBOOK_DATA.flights.map((item, idx) => sanitizeFlightRecord(item, idx));
+        if (EMBEDDED_LOGBOOK_DATA.profile) {
+          profile = { ...profile, ...EMBEDDED_LOGBOOK_DATA.profile };
+          try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) {}
+        }
+        saveFlights();
+      } else if (!loadedFromStorage) {
+        flights = [];
+        saveFlights();
+      }
+
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+
+      updateThemeIcons();
+      updateProfileUI();
+      updateSortButtonUI();
+    }
+
+    function saveFlights() {
+      try {
+        flights = flights.map((item, idx) => sanitizeFlightRecord(item, idx));
+        flights.sort((a, b) => {
+          const da = `${a.date}T${a.depTime || '00:00'}`;
+          const db = `${b.date}T${b.depTime || '00:00'}`;
+          return da.localeCompare(db);
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(flights));
+      } catch (e) {
+        showToast('Error saving to browser storage: ' + e.message, 'error');
+      }
+    }
+
+    function saveProfileSettings() {
+      profile.name = document.getElementById('cfg-pilot-name').value.trim() || 'Pilot Name';
+      profile.license = document.getElementById('cfg-pilot-license').value.trim();
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      updateProfileUI();
+      renderPrintView();
+      showToast('Pilot details saved successfully.', 'success');
+    }
+
+    function updateProfileUI() {
+      const headerName = document.getElementById('header-pilot-name');
+      const cfgName = document.getElementById('cfg-pilot-name');
+      const cfgLicense = document.getElementById('cfg-pilot-license');
+      if (headerName) headerName.textContent = profile.name;
+      if (cfgName) cfgName.value = profile.name;
+      if (cfgLicense) cfgLicense.value = profile.license || '';
+    }
+
+    function switchTab(tab) {
+      ['dashboard', 'print', 'settings'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-${t}`);
+        btn.classList.remove('bg-sky-600', 'text-white', 'shadow');
+        btn.classList.add('text-slate-300');
+      });
+
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-${tab}`);
+      activeBtn.classList.add('bg-sky-600', 'text-white', 'shadow');
+      activeBtn.classList.remove('text-slate-300');
+
+      if (tab === 'print') {
+        renderPrintView();
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try {
+        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      } catch (e) {}
+      updateThemeIcons();
+    }
+
+    function updateThemeIcons() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const sun = document.getElementById('icon-sun');
+      const moon = document.getElementById('icon-moon');
+      if (sun) sun.classList.toggle('hidden', !isDark);
+      if (moon) moon.classList.toggle('hidden', isDark);
+    }
+
+    function toggleSortOrder() {
+      sortOrder = sortOrder === 'desc' ? 'asc' : 'desc';
+      updateSortButtonUI();
+      renderFlightsTable();
+    }
+
+    function updateSortButtonUI() {
+      const btn = document.getElementById('sort-order-btn');
+      if (!btn) return;
+      btn.textContent = sortOrder === 'desc' ? 'Newest First ↓' : 'Oldest First ↑';
+    }
+
+    function computeTotals(flightList) {
+      const sums = {
+        total: 0,
+        se: 0,
+        me: 0,
+        mp: 0,
+        pic: 0,
+        dual: 0,
+        copilot: 0,
+        instr: 0,
+        xcTotal: 0,
+        xcPic: 0,
+        xcDual: 0,
+        ifr: 0,
+        night: 0,
+        fstd: 0,
+        toDay: 0,
+        toNight: 0,
+        ldgDay: 0,
+        ldgNight: 0
+      };
+
+      flightList.forEach(f => {
+        const totM = parseTimeToMinutes(f.total);
+        const picM = parseTimeToMinutes(f.pic);
+        const dualM = parseTimeToMinutes(f.dual);
+        const xcM = parseTimeToMinutes(f.xc);
+
+        sums.total += totM;
+        sums.se += parseTimeToMinutes(f.se);
+        sums.me += parseTimeToMinutes(f.me);
+        sums.mp += parseTimeToMinutes(f.mp);
+        sums.pic += picM;
+        sums.dual += dualM;
+        sums.copilot += parseTimeToMinutes(f.copilot);
+        sums.instr += parseTimeToMinutes(f.instr);
+        sums.xcTotal += xcM;
+        if (picM > 0) sums.xcPic += xcM;
+        else if (dualM > 0) sums.xcDual += xcM;
+
+        sums.ifr += parseTimeToMinutes(f.ifr);
+        sums.night += parseTimeToMinutes(f.night);
+        sums.fstd += parseTimeToMinutes(f.fstdTime);
+        sums.toDay += parseInt(f.toDay, 10) || 0;
+        sums.toNight += parseInt(f.toNight, 10) || 0;
+        sums.ldgDay += parseInt(f.ldgDay, 10) || 0;
+        sums.ldgNight += parseInt(f.ldgNight, 10) || 0;
+      });
+
+      return sums;
+    }
+
+    function refreshAll() {
+      const sums = computeTotals(flights);
+
+      document.getElementById('stat-total').textContent = formatMinutesToPaddedHHMM(sums.total);
+      document.getElementById('stat-flights-count').textContent = `${flights.length} flights logged`;
+      document.getElementById('stat-pic').textContent = formatMinutesToPaddedHHMM(sums.pic);
+      document.getElementById('stat-copilot').textContent = formatMinutesToPaddedHHMM(sums.copilot);
+      document.getElementById('stat-dual').textContent = formatMinutesToPaddedHHMM(sums.dual);
+      document.getElementById('stat-instructor').textContent = formatMinutesToPaddedHHMM(sums.instr);
+      document.getElementById('stat-xc').textContent = formatMinutesToPaddedHHMM(sums.xcTotal);
+      document.getElementById('stat-xc-sub').textContent = `PIC: ${formatMinutesToHHMM(sums.xcPic)} · Dual: ${formatMinutesToHHMM(sums.xcDual)}`;
+      document.getElementById('stat-ifr').textContent = formatMinutesToPaddedHHMM(sums.ifr);
+      document.getElementById('stat-night').textContent = formatMinutesToPaddedHHMM(sums.night);
+      document.getElementById('stat-fstd').textContent = `FSTD: ${formatMinutesToHHMM(sums.fstd)}`;
+      document.getElementById('stat-landings').textContent = sums.ldgDay + sums.ldgNight;
+      document.getElementById('stat-landings-sub').textContent = `Day: ${sums.ldgDay} · Night: ${sums.ldgNight}`;
+      document.getElementById('stat-se').textContent = formatMinutesToHHMM(sums.se);
+      document.getElementById('stat-me').textContent = formatMinutesToHHMM(sums.me);
+
+      renderAircraftBreakdown();
+      populateAircraftFilter();
+      renderFlightsTable();
+    }
+
+    function renderAircraftBreakdown() {
+      const map = {};
+      flights.forEach(f => {
+        const key = `${f.model || 'N/A'} (${f.reg || 'N/A'})`;
+        if (!map[key]) {
+          map[key] = { count: 0, mins: 0, pic: 0, dual: 0, instr: 0 };
+        }
+        map[key].count += 1;
+        map[key].mins += parseTimeToMinutes(f.total);
+        map[key].pic += parseTimeToMinutes(f.pic);
+        map[key].dual += parseTimeToMinutes(f.dual);
+        map[key].instr += parseTimeToMinutes(f.instr);
+      });
+
+      const container = document.getElementById('aircraft-breakdown');
+      const badge = document.getElementById('aircraft-summary-badge');
+      const entries = Object.entries(map).sort((a, b) => b[1].mins - a[1].mins);
+
+      badge.textContent = `${entries.length} aircraft`;
+
+      if (entries.length === 0) {
+        container.innerHTML = `<p class="text-slate-400 italic">No flights logged.</p>`;
+        return;
+      }
+
+      container.innerHTML = entries.map(([label, data]) => `
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between">
+          <div>
+            <div class="font-semibold text-slate-800 dark:text-slate-100">${escapeHTML(label)}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">${data.count} flights · PIC ${formatMinutesToHHMM(data.pic)} · Dual ${formatMinutesToHHMM(data.dual)}${data.instr > 0 ? ' · Instr ' + formatMinutesToHHMM(data.instr) : ''}</div>
+          </div>
+          <div class="font-mono-num font-bold text-sm text-sky-600 dark:text-sky-400">${formatMinutesToHHMM(data.mins)}</div>
+        </div>
+      `).join('');
+    }
+
+    function populateAircraftFilter() {
+      const select = document.getElementById('filter-aircraft');
+      const current = select.value;
+      const regs = [...new Set(flights.map(f => f.reg).filter(Boolean))].sort();
+      select.innerHTML = `<option value="">All Registrations</option>` +
+        regs.map(r => `<option value="${escapeHTML(r)}" ${r === current ? 'selected' : ''}>${escapeHTML(r)}</option>`).join('');
+    }
+
+    function renderFlightsTable() {
+      const q = document.getElementById('search-input').value.toLowerCase().trim();
+      const regFilter = document.getElementById('filter-aircraft').value;
+      const fnFilter = document.getElementById('filter-function').value;
+
+      const indexed = flights.map((f, idx) => ({ ...f, index: idx + 1 }));
+      const ordered = sortOrder === 'desc' ? [...indexed].reverse() : indexed;
+
+      const filtered = ordered.filter(f => {
+        if (regFilter && f.reg !== regFilter) return false;
+        if (fnFilter === 'PIC' && parseTimeToMinutes(f.pic) <= 0) return false;
+        if (fnFilter === 'DUAL' && parseTimeToMinutes(f.dual) <= 0) return false;
+        if (fnFilter === 'INSTR' && parseTimeToMinutes(f.instr) <= 0) return false;
+        if (fnFilter === 'XC' && parseTimeToMinutes(f.xc) <= 0) return false;
+        if (fnFilter === 'IFR' && parseTimeToMinutes(f.ifr) <= 0) return false;
+        if (fnFilter === 'NIGHT' && parseTimeToMinutes(f.night) <= 0) return false;
+
+        if (q) {
+          const blob = `${formatDateEU(f.date)} ${f.date} ${f.depPlace} ${f.arrPlace} ${f.model} ${f.reg} ${f.picName} ${f.remarks}`.toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById('flights-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="16" class="py-10 text-center text-slate-400">
+              No flights found matching the current filters.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(f => {
+        const routeStr = `${f.depPlace || '—'} → ${f.arrPlace || '—'}`;
+        const timeStr = (f.depTime || f.arrTime) ? `${f.depTime || ''} - ${f.arrTime || ''}` : '';
+
+        return `
+          <tr class="hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition-colors">
+            <td class="py-2.5 px-3 font-mono-num text-xs text-slate-400">${f.index}</td>
+            <td class="py-2.5 px-3 font-mono-num font-medium whitespace-nowrap">${formatDateEU(f.date)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <div class="font-mono-num font-semibold text-slate-800 dark:text-slate-100">${escapeHTML(routeStr)}</div>
+              <div class="font-mono-num text-[11px] text-slate-400">${escapeHTML(timeStr)}</div>
+            </td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <div class="font-semibold text-slate-800 dark:text-slate-100">${escapeHTML(f.model)}</div>
+              <div class="font-mono-num text-[11px] text-sky-600 dark:text-sky-400">${escapeHTML(f.reg)}</div>
+            </td>
+            <td class="py-2.5 px-3 text-right font-mono-num font-bold text-slate-900 dark:text-white">${formatMinutesToHHMM(parseTimeToMinutes(f.total))}</td>
+            <td class="py-2.5 px-3 text-right font-mono-num text-emerald-600 dark:text-emerald-400 font-medium">${formatMinutesToHHMM(parseTimeToMinutes(f.pic), true) || '—'}</td>
+            <td class="py-2.5 px-3 text-right font-mono-num text-sky-600 dark:text-sky-400 font-medium">${formatMinutesToHHMM(parseTimeToMinutes(f.copilot), true) || '—'}</td>
+            <td class="py-2.5 px-3 text-right font-mono-num text-indigo-600 dark:text-indigo-400 font-medium">${formatMinutesToHHMM(parseTimeToMinutes(f.dual), true) || '—'}</td>
+            <td class="py-2.5 px-3 text-right font-mono-num text-teal-600 dark:text-teal-400 font-medium">${formatMinutesToHHMM(parseTimeToMinutes(f.instr), true) || '—'}</td>
+            <td class="py-2.5 px-3 text-right font-mono-num text-amber-600 dark:text-amber-400">${formatMinutesToHHMM(parseTimeToMinutes(f.xc), true) || '—'}</td>
+            <td class="py-2.5 px-3 text-right font-mono-num text-purple-600 dark:text-purple-400">${formatMinutesToHHMM(parseTimeToMinutes(f.ifr), true) || '—'}</td>
+            <td class="py-2.5 px-3 text-right font-mono-num text-slate-700 dark:text-slate-300">${formatMinutesToHHMM(parseTimeToMinutes(f.night), true) || '—'}</td>
+            <td class="py-2.5 px-3 text-center font-mono-num">${f.ldgDay || 0} / ${f.ldgNight || 0}</td>
+            <td class="py-2.5 px-3 max-w-[160px] font-medium text-slate-700 dark:text-slate-200 truncate" title="${escapeHTML(f.picName)}">${escapeHTML(f.picName) || '—'}</td>
+            <td class="py-2.5 px-3 max-w-[200px] text-[11px] text-slate-500 dark:text-slate-400 truncate" title="${escapeHTML(f.remarks)}">${escapeHTML(f.remarks) || '—'}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">
+              <button type="button" onclick="openFlightModal('${f.id}')" title="Edit flight" class="p-1.5 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-950/50 transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+              </button>
+              <button type="button" onclick="requestDeleteFlight('${f.id}')" title="Delete flight" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openFlightModal(id = null) {
+      const form = document.getElementById('flight-form');
+      form.reset();
+
+      if (id) {
+        const f = sanitizeFlightRecord(flights.find(item => item.id === id));
+        if (!f || !f.id) return;
+        document.getElementById('modal-title').textContent = 'Edit Flight Entry';
+        document.getElementById('f-id').value = f.id;
+        document.getElementById('f-date').value = f.date;
+        document.getElementById('f-model').value = f.model;
+        document.getElementById('f-reg').value = f.reg;
+        document.getElementById('f-pic-name').value = f.picName;
+        document.getElementById('f-dep-place').value = f.depPlace;
+        document.getElementById('f-dep-time').value = f.depTime;
+        document.getElementById('f-arr-place').value = f.arrPlace;
+        document.getElementById('f-arr-time').value = f.arrTime;
+        document.getElementById('f-total').value = formatMinutesToHHMM(parseTimeToMinutes(f.total), false);
+        document.getElementById('f-se').value = formatMinutesToHHMM(parseTimeToMinutes(f.se), false);
+        document.getElementById('f-me').value = formatMinutesToHHMM(parseTimeToMinutes(f.me), false);
+        document.getElementById('f-mp').value = formatMinutesToHHMM(parseTimeToMinutes(f.mp), false);
+        document.getElementById('f-xc').value = formatMinutesToHHMM(parseTimeToMinutes(f.xc), false);
+        document.getElementById('f-pic').value = formatMinutesToHHMM(parseTimeToMinutes(f.pic), false);
+        document.getElementById('f-dual').value = formatMinutesToHHMM(parseTimeToMinutes(f.dual), false);
+        document.getElementById('f-copilot').value = formatMinutesToHHMM(parseTimeToMinutes(f.copilot), false);
+        document.getElementById('f-instructor').value = formatMinutesToHHMM(parseTimeToMinutes(f.instr), false);
+        document.getElementById('f-ifr').value = formatMinutesToHHMM(parseTimeToMinutes(f.ifr), false);
+        document.getElementById('f-night').value = formatMinutesToHHMM(parseTimeToMinutes(f.night), false);
+        document.getElementById('f-to-day').value = f.toDay ?? 1;
+        document.getElementById('f-to-night').value = f.toNight ?? 0;
+        document.getElementById('f-ldg-day').value = f.ldgDay ?? 1;
+        document.getElementById('f-ldg-night').value = f.ldgNight ?? 0;
+        document.getElementById('f-fstd-type').value = f.fstdType || '';
+        document.getElementById('f-fstd-time').value = formatMinutesToHHMM(parseTimeToMinutes(f.fstdTime), false);
+        document.getElementById('f-remarks').value = f.remarks || '';
+      } else {
+        document.getElementById('modal-title').textContent = 'Log New Flight (EASA FCL.050)';
+        document.getElementById('f-id').value = '';
+        document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('f-dep-place').value = '';
+        document.getElementById('f-arr-place').value = '';
+        document.getElementById('f-pic-name').value = profile.name || 'Pilot Name';
+        document.getElementById('f-total').value = '0:00';
+        document.getElementById('f-se').value = '0:00';
+        document.getElementById('f-me').value = '0:00';
+        document.getElementById('f-mp').value = '0:00';
+        document.getElementById('f-xc').value = '0:00';
+        document.getElementById('f-pic').value = '0:00';
+        document.getElementById('f-dual').value = '0:00';
+        document.getElementById('f-copilot').value = '0:00';
+        document.getElementById('f-instructor').value = '0:00';
+        document.getElementById('f-ifr').value = '0:00';
+        document.getElementById('f-night').value = '0:00';
+        document.getElementById('f-fstd-time').value = '0:00';
+        document.getElementById('f-to-day').value = 1;
+        document.getElementById('f-to-night').value = 0;
+        document.getElementById('f-ldg-day').value = 1;
+        document.getElementById('f-ldg-night').value = 0;
+      }
+
+      document.getElementById('flight-modal').classList.remove('hidden');
+    }
+
+    function closeFlightModal() {
+      document.getElementById('flight-modal').classList.add('hidden');
+    }
+
+    function autoCalcDuration() {
+      const dep = document.getElementById('f-dep-time').value.trim();
+      const arr = document.getElementById('f-arr-time').value.trim();
+      const diff = computeMinutesFromDepArr(dep, arr);
+      if (diff !== null) {
+        const formatted = formatMinutesToHHMM(diff);
+        document.getElementById('f-total').value = formatted;
+        if (parseTimeToMinutes(document.getElementById('f-me').value) <= 0 &&
+            parseTimeToMinutes(document.getElementById('f-mp').value) <= 0) {
+          document.getElementById('f-se').value = formatted;
+        }
+      }
+    }
+
+    function saveFlightForm(event) {
+      event.preventDefault();
+      const id = document.getElementById('f-id').value;
+      const depTimeVal = normalizeClockTime(document.getElementById('f-dep-time').value);
+      const arrTimeVal = normalizeClockTime(document.getElementById('f-arr-time').value);
+      const computedMins = computeMinutesFromDepArr(depTimeVal, arrTimeVal);
+      const manualMins = parseTimeToMinutes(document.getElementById('f-total').value);
+      const totalMins = manualMins > 0 ? manualMins : (computedMins !== null ? computedMins : 0);
+      const fstdMins = parseTimeToMinutes(document.getElementById('f-fstd-time').value);
+
+      if (totalMins <= 0 && fstdMins <= 0) {
+        showToast('Please enter valid departure/arrival times or a total flight time (e.g. 1:30).', 'error');
+        return;
+      }
+
+      let seVal = normalizeHHMMInput(document.getElementById('f-se').value);
+      const meVal = normalizeHHMMInput(document.getElementById('f-me').value);
+      const mpVal = normalizeHHMMInput(document.getElementById('f-mp').value);
+
+      if (totalMins > 0 && !seVal && !meVal && !mpVal) {
+        seVal = formatMinutesToHHMM(totalMins);
+      }
+
+      const record = sanitizeFlightRecord({
+        id: id || ('f_' + Date.now()),
+        date: document.getElementById('f-date').value,
+        depPlace: document.getElementById('f-dep-place').value,
+        depTime: depTimeVal,
+        arrPlace: document.getElementById('f-arr-place').value,
+        arrTime: arrTimeVal,
+        model: document.getElementById('f-model').value,
+        reg: document.getElementById('f-reg').value,
+        se: seVal,
+        me: meVal,
+        mp: mpVal,
+        xc: document.getElementById('f-xc').value,
+        total: formatMinutesToHHMM(totalMins),
+        picName: document.getElementById('f-pic-name').value,
+        toDay: document.getElementById('f-to-day').value,
+        toNight: document.getElementById('f-to-night').value,
+        ldgDay: document.getElementById('f-ldg-day').value,
+        ldgNight: document.getElementById('f-ldg-night').value,
+        night: document.getElementById('f-night').value,
+        ifr: document.getElementById('f-ifr').value,
+        pic: document.getElementById('f-pic').value,
+        copilot: document.getElementById('f-copilot').value,
+        dual: document.getElementById('f-dual').value,
+        instr: document.getElementById('f-instructor').value,
+        fstdType: document.getElementById('f-fstd-type').value,
+        fstdTime: document.getElementById('f-fstd-time').value,
+        remarks: document.getElementById('f-remarks').value
+      });
+
+      if (id) {
+        const idx = flights.findIndex(item => item.id === id);
+        if (idx !== -1) flights[idx] = record;
+      } else {
+        flights.push(record);
+      }
+
+      saveFlights();
+      refreshAll();
+      closeFlightModal();
+      showToast(id ? 'Flight updated.' : 'Flight logged.', 'success');
+    }
+
+    function requestDeleteFlight(id) {
+      openConfirmModal(
+        'Delete Flight',
+        'Are you sure you want to delete this flight entry? This action cannot be undone.',
+        () => {
+          flights = flights.filter(item => item.id !== id);
+          saveFlights();
+          refreshAll();
+          showToast('Flight deleted.', 'info');
+        }
+      );
+    }
+
+    function requestConfirmLoadSample() {
+      openConfirmModal(
+        'Load Generic Demo Flights',
+        'This will load 3 generic, non-personal sample flights (2:30 total time) so you can test totals, filters, and EASA PDF export. Do you wish to continue?',
+        () => {
+          flights = JSON.parse(JSON.stringify(DEMO_FLIGHTS));
+          saveFlights();
+          refreshAll();
+          showToast('Generic demo flights loaded.', 'success');
+        }
+      );
+    }
+
+    function requestConfirmClearAll() {
+      openConfirmModal(
+        'Clear All Flights',
+        'All flights stored in your browser will be permanently deleted (resetting to 0 flights). Make sure you have downloaded a JSON or CSV backup first.',
+        () => {
+          flights = [];
+          saveFlights();
+          refreshAll();
+          showToast('Logbook cleared to 0 flights.', 'info');
+        }
+      );
+    }
+
+    function exportPortableHTML() {
+      try {
+        const payload = {
+          standard: 'EASA Part-FCL.050',
+          savedAt: new Date().toISOString(),
+          profile,
+          flights: flights.map((item, idx) => sanitizeFlightRecord(item, idx))
+        };
+
+        const safeJson = JSON.stringify(payload).replace(/<\/script>/gi, '<\\/script>');
+        const currentHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+        const markerRegex = /\/\/ EMBEDDED_PORTABLE_DATA_START[\s\S]*?\/\/ EMBEDDED_PORTABLE_DATA_END/;
+        if (!markerRegex.test(currentHtml)) {
+          showToast('Could not locate embedded data block in HTML.', 'error');
+          return;
+        }
+
+        const replacementBlock =
+          `// EMBEDDED_PORTABLE_DATA_START\n    const EMBEDDED_LOGBOOK_DATA = ${safeJson};\n    // EMBEDDED_PORTABLE_DATA_END`;
+
+        const updatedHtml = currentHtml.replace(markerRegex, () => replacementBlock);
+        const filename = `EASA_Logbook_${new Date().toISOString().slice(0, 10)}.html`;
+        downloadBlob(updatedHtml, filename, 'text/html;charset=utf-8;');
+        showToast(`Portable Logbook saved (${flights.length} flights embedded).`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Error generating portable HTML: ' + err.message, 'error');
+      }
+    }
+
+    function exportJSON() {
+      const payload = {
+        standard: 'EASA Part-FCL.050',
+        exportedAt: new Date().toISOString(),
+        profile,
+        flights
+      };
+      downloadBlob(JSON.stringify(payload, null, 2), `EASA_Logbook_Backup_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+      showToast('JSON backup downloaded.', 'success');
+    }
+
+    function exportCSV() {
+      const headers = [
+        'Date', 'Departure Place', 'Departure Time', 'Arrival Place', 'Arrival Time',
+        'Model', 'Tail Number', 'Single Pilot SE', 'Single Pilot ME', 'Multi Pilot',
+        'Cross Country', 'Total Flight Time', 'Name PIC', 'Day Takeoffs', 'Night Takeoffs',
+        'Day Landings', 'Night Landings', 'Night', 'IFR', 'PIC', 'Co-Pilot',
+        'Dual Received', 'Instructor', 'FSTD Type', 'FSTD Time', 'Comments'
+      ];
+
+      const escapeCSV = (val) => {
+        const s = String(val ?? '');
+        if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+          return `"${s.replace(/"/g, '""')}"`;
+        }
+        return s;
+      };
+
+      const rows = flights.map(f => [
+        f.date, f.depPlace, f.depTime, f.arrPlace, f.arrTime,
+        f.model, f.reg, f.se, f.me, f.mp,
+        f.xc, f.total, f.picName, f.toDay, f.toNight,
+        f.ldgDay, f.ldgNight, f.night, f.ifr, f.pic, f.copilot,
+        f.dual, f.instr, f.fstdType, f.fstdTime, f.remarks
+      ].map(escapeCSV).join(','));
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      downloadBlob(csvContent, `EASA_Logbook_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+      showToast('CSV file exported.', 'success');
+    }
+
+    function downloadBlob(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function handleFileImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const mode = document.getElementById('import-mode').value;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const text = e.target.result;
+          let imported = [];
+
+          if (file.name.toLowerCase().endsWith('.json') || text.trim().startsWith('{') || text.trim().startsWith('[')) {
+            const parsed = JSON.parse(text);
+            const rawList = Array.isArray(parsed) ? parsed : (parsed.flights || []);
+            if (parsed.profile) {
+              profile = { ...profile, ...parsed.profile };
+              localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+              updateProfileUI();
+            }
+            imported = rawList.map((item, i) => sanitizeFlightRecord({
+              ...item,
+              id: item.id || `imp_${Date.now()}_${i}`,
+              picName: item.picName || profile.name
+            }, i));
+          } else {
+            imported = parseCSVFlights(text);
+          }
+
+          if (imported.length === 0) {
+            showToast('No valid flight records found in the file.', 'error');
+            return;
+          }
+
+          if (mode === 'replace') {
+            flights = imported;
+          } else {
+            flights = [...flights, ...imported];
+          }
+
+          saveFlights();
+          refreshAll();
+          switchTab('dashboard');
+          showToast(`Successfully imported ${imported.length} flights.`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Error parsing file: ' + err.message, 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function parseCSVFlights(csvText) {
+      const lines = csvText.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) return [];
+
+      const splitCSVLine = (line) => {
+        const result = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === ',' && !inQuotes) {
+            result.push(cur.trim());
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        result.push(cur.trim());
+        return result;
+      };
+
+      const headers = splitCSVLine(lines[0]).map(h => h.toLowerCase());
+      const colIdx = (names) => headers.findIndex(h => names.includes(h));
+
+      const idxDate = colIdx(['date', 'fecha']);
+      const idxTail = colIdx(['tail number', 'display tail', 'registration', 'matricula']);
+      const idxModel = colIdx(['model', 'icao model', 'aircraft', 'make model']);
+      const idxRoute = colIdx(['route', 'ruta']);
+      const idxDepP = colIdx(['departure place', 'dep place', 'origin', 'from']);
+      const idxDepT = colIdx(['departure time', 'dep time', 'flight start', 'engine start']);
+      const idxArrP = colIdx(['arrival place', 'arr place', 'destination', 'to']);
+      const idxArrT = colIdx(['arrival time', 'arr time', 'flight end', 'engine end']);
+      const idxTotalHHMM = colIdx(['total flight time (hh:mm)', 'total time (hh:mm)']);
+      const idxTotal = colIdx(['total flight time', 'total time', 'total']);
+      const idxSE = colIdx(['single pilot se', 'single time se', 'se']);
+      const idxME = colIdx(['single pilot me', 'pilot me', 'me']);
+      const idxMP = colIdx(['multi pilot', 'mp']);
+      const idxPICHHMM = colIdx(['pic (hh:mm)']);
+      const idxPIC = colIdx(['pic']);
+      const idxDual = colIdx(['dual received', 'dual']);
+      const idxCoPilot = colIdx(['co-pilot', 'copilot']);
+      const idxInstr = colIdx(['instructor', 'instructor time', 'fi', 'cfi']);
+      const idxXC = colIdx(['cross country', 'x-country', 'x.c.', 'xc']);
+      const idxNight = colIdx(['night']);
+      const idxIFR = colIdx(['ifr', 'ifr time', 'imc', 'simulated instrument']);
+      const idxTODay = colIdx(['day takeoffs', 'takeoffs day']);
+      const idxTONight = colIdx(['night takeoffs', 'takeoffs night']);
+      const idxLdgDay = colIdx(['day landings', 'landings']);
+      const idxLdgNight = colIdx(['night landings']);
+      const idxPicName = colIdx(['name pic', 'pic name']);
+      const idxFstdType = colIdx(['fstd type']);
+      const idxFstdTime = colIdx(['fstd time']);
+      const idxComments = colIdx(['comments', 'remarks']);
+
+      const result = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = splitCSVLine(lines[i]);
+        if (cols.length < 3) continue;
+
+        let depPlace = idxDepP >= 0 ? cols[idxDepP] : '';
+        let arrPlace = idxArrP >= 0 ? cols[idxArrP] : '';
+        if ((!depPlace || !arrPlace) && idxRoute >= 0 && cols[idxRoute]) {
+          const rTokens = cols[idxRoute].trim().split(/[\s-]+/).filter(Boolean);
+          if (!depPlace && rTokens.length > 0) depPlace = rTokens[0];
+          if (!arrPlace && rTokens.length > 0) arrPlace = rTokens[rTokens.length - 1];
+        }
+
+        const depTime = normalizeClockTime(idxDepT >= 0 ? cols[idxDepT] : '');
+        const arrTime = normalizeClockTime(idxArrT >= 0 ? cols[idxArrT] : '');
+        const computedFromClock = computeMinutesFromDepArr(depTime, arrTime);
+
+        const rawTotal = (idxTotalHHMM >= 0 && cols[idxTotalHHMM]) ? cols[idxTotalHHMM] : (idxTotal >= 0 ? cols[idxTotal] : '');
+        const explicitTotalM = parseTimeToMinutes(rawTotal);
+        const totalM = explicitTotalM > 0 ? explicitTotalM : (computedFromClock !== null ? computedFromClock : 0);
+
+        const rawPIC = (idxPICHHMM >= 0 && cols[idxPICHHMM]) ? cols[idxPICHHMM] : (idxPIC >= 0 ? cols[idxPIC] : '');
+        const picM = parseTimeToMinutes(rawPIC);
+        const dualM = parseTimeToMinutes(idxDual >= 0 ? cols[idxDual] : '');
+        const instrM = parseTimeToMinutes(idxInstr >= 0 ? cols[idxInstr] : '');
+        const comments = idxComments >= 0 ? cleanStringField(cols[idxComments]) : '';
+
+        let picName = idxPicName >= 0 ? cleanStringField(cols[idxPicName]) : '';
+        if (!picName) {
+          const matchInst = comments.match(/(?:Instructor|PIC|Examiner\/Inst):\s*([^|]+)/i);
+          if (matchInst) {
+            picName = matchInst[1].trim();
+          } else if (picM > 0 && dualM === 0) {
+            picName = profile.name;
+          }
+        }
+
+        const ldgDay = idxLdgDay >= 0 ? (parseInt(cols[idxLdgDay], 10) || 0) : 0;
+        const ldgNight = idxLdgNight >= 0 ? (parseInt(cols[idxLdgNight], 10) || 0) : 0;
+        const toDay = idxTODay >= 0 ? (parseInt(cols[idxTODay], 10) || 0) : ldgDay;
+        const toNight = idxTONight >= 0 ? (parseInt(cols[idxTONight], 10) || 0) : ldgNight;
+
+        const seVal = idxSE >= 0 ? normalizeHHMMInput(cols[idxSE]) : (totalM > 0 ? formatMinutesToHHMM(totalM) : '');
+
+        result.push(sanitizeFlightRecord({
+          id: `csv_${Date.now()}_${i}`,
+          date: idxDate >= 0 ? cols[idxDate] : '',
+          depPlace: depPlace,
+          depTime: depTime,
+          arrPlace: arrPlace,
+          arrTime: arrTime,
+          model: idxModel >= 0 ? cols[idxModel] : '',
+          reg: idxTail >= 0 ? cols[idxTail] : '',
+          se: seVal,
+          me: idxME >= 0 ? cols[idxME] : '',
+          mp: idxMP >= 0 ? cols[idxMP] : '',
+          xc: idxXC >= 0 ? cols[idxXC] : '',
+          total: formatMinutesToHHMM(totalM),
+          picName,
+          toDay,
+          toNight,
+          ldgDay,
+          ldgNight,
+          night: idxNight >= 0 ? cols[idxNight] : '',
+          ifr: idxIFR >= 0 ? cols[idxIFR] : '',
+          pic: formatMinutesToHHMM(picM, true),
+          copilot: idxCoPilot >= 0 ? cols[idxCoPilot] : '',
+          dual: formatMinutesToHHMM(dualM, true),
+          instr: formatMinutesToHHMM(instrM, true),
+          fstdType: idxFstdType >= 0 ? cols[idxFstdType] : '',
+          fstdTime: idxFstdTime >= 0 ? cols[idxFstdTime] : '',
+          remarks: comments
+        }, i));
+      }
+      return result;
+    }
+
+    function renderPrintView() {
+      const container = document.getElementById('print-container');
+      const rowsPerPage = parseInt(document.getElementById('print-rows-per-page').value, 10) || 16;
+
+      if (flights.length === 0) {
+        container.innerHTML = `<div class="easa-sheet text-center py-12 text-slate-500">No flights logged to generate the EASA Part-FCL.050 document.</div>`;
+        return;
+      }
+
+      const pages = [];
+      for (let i = 0; i < flights.length; i += rowsPerPage) {
+        pages.push(flights.slice(i, i + rowsPerPage));
+      }
+
+      let prevTotals = computeTotals([]);
+      const htmlPages = pages.map((pageFlights, pageIdx) => {
+        const pageTotals = computeTotals(pageFlights);
+        const cumTotals = {};
+        Object.keys(pageTotals).forEach(k => {
+          cumTotals[k] = prevTotals[k] + pageTotals[k];
+        });
+
+        const paddedRows = [...pageFlights];
+        while (paddedRows.length < rowsPerPage) {
+          paddedRows.push(null);
+        }
+
+        const rowsHTML = paddedRows.map(f => {
+          if (!f) {
+            return `
+              <tr class="zebra-row" style="height: 19px;">
+                <td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td>
+                <td></td><td></td><td></td><td></td><td></td><td></td>
+                <td></td><td></td><td></td><td></td><td></td><td></td>
+                <td></td><td></td><td></td><td></td><td></td><td></td>
+              </tr>
+            `;
+          }
+          return `
+            <tr class="zebra-row">
+              <td>${formatDateEU(f.date)}</td>
+              <td>${escapeHTML(f.depPlace)}</td>
+              <td>${escapeHTML(f.depTime)}</td>
+              <td>${escapeHTML(f.arrPlace)}</td>
+              <td>${escapeHTML(f.arrTime)}</td>
+              <td>${escapeHTML(f.model)}</td>
+              <td><strong>${escapeHTML(f.reg)}</strong></td>
+              <td>${formatMinutesToHHMM(parseTimeToMinutes(f.se), true)}</td>
+              <td>${formatMinutesToHHMM(parseTimeToMinutes(f.me), true)}</td>
+              <td>${formatMinutesToHHMM(parseTimeToMinutes(f.mp), true)}</td>
+              <td><strong>${formatMinutesToHHMM(parseTimeToMinutes(f.total), true)}</strong></td>
+              <td class="text-left-cell">${escapeHTML(f.picName)}</td>
+              <td>${f.toDay || ''}</td>
+              <td>${f.toNight || ''}</td>
+              <td>${f.ldgDay || ''}</td>
+              <td>${f.ldgNight || ''}</td>
+              <td>${formatMinutesToHHMM(parseTimeToMinutes(f.night), true)}</td>
+              <td>${formatMinutesToHHMM(parseTimeToMinutes(f.ifr), true)}</td>
+              <td>${formatMinutesToHHMM(parseTimeToMinutes(f.pic), true)}</td>
+              <td>${formatMinutesToHHMM(parseTimeToMinutes(f.copilot), true)}</td>
+              <td>${formatMinutesToHHMM(parseTimeToMinutes(f.dual), true)}</td>
+              <td>${formatMinutesToHHMM(parseTimeToMinutes(f.instr), true)}</td>
+              <td>${escapeHTML(f.fstdType)}${f.fstdTime ? ' (' + f.fstdTime + ')' : ''}</td>
+              <td class="text-left-cell">${escapeHTML(f.remarks)}${parseTimeToMinutes(f.xc) > 0 ? ' [X.C. ' + f.xc + ']' : ''}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const renderTotalsRow = (label, t) => `
+          <tr class="totals-row">
+            <td colspan="7" style="text-align: right; padding-right: 8px;">${label}</td>
+            <td>${formatMinutesToHHMM(t.se, true)}</td>
+            <td>${formatMinutesToHHMM(t.me, true)}</td>
+            <td>${formatMinutesToHHMM(t.mp, true)}</td>
+            <td>${formatMinutesToHHMM(t.total)}</td>
+            <td></td>
+            <td>${t.toDay || ''}</td>
+            <td>${t.toNight || ''}</td>
+            <td>${t.ldgDay || ''}</td>
+            <td>${t.ldgNight || ''}</td>
+            <td>${formatMinutesToHHMM(t.night, true)}</td>
+            <td>${formatMinutesToHHMM(t.ifr, true)}</td>
+            <td>${formatMinutesToHHMM(t.pic, true)}</td>
+            <td>${formatMinutesToHHMM(t.copilot, true)}</td>
+            <td>${formatMinutesToHHMM(t.dual, true)}</td>
+            <td>${formatMinutesToHHMM(t.instr, true)}</td>
+            <td>${formatMinutesToHHMM(t.fstd, true)}</td>
+            <td></td>
+          </tr>
+        `;
+
+        const sheetHTML = `
+          <div class="easa-sheet">
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 6px; border-bottom: 1.5px solid #0f172a; padding-bottom: 4px;">
+              <div>
+                <div style="font-size: 10pt; font-weight: 800; letter-spacing: 0.5px;">PILOT LOGBOOK — EASA PART-FCL.050 (AMC1 FCL.050)</div>
+                <div style="font-size: 8pt;">Holder: <strong>${escapeHTML(profile.name)}</strong> ${profile.license ? ' · Licence: <strong>' + escapeHTML(profile.license) + '</strong>' : ''}</div>
+              </div>
+              <div style="font-size: 8pt; font-weight: 700;">
+                Page ${pageIdx + 1} of ${pages.length}
+              </div>
+            </div>
+
+            <table class="easa-table">
+              <thead>
+                <tr>
+                  <th class="col-num">1</th>
+                  <th colspan="2" class="col-num">2</th>
+                  <th colspan="2" class="col-num">3</th>
+                  <th colspan="2" class="col-num">4</th>
+                  <th colspan="2" class="col-num">5</th>
+                  <th class="col-num">6</th>
+                  <th class="col-num">7</th>
+                  <th class="col-num">8</th>
+                  <th colspan="2" class="col-num">9 (T/O)</th>
+                  <th colspan="2" class="col-num">9 (LDG)</th>
+                  <th colspan="2" class="col-num">10</th>
+                  <th colspan="4" class="col-num">11</th>
+                  <th class="col-num">12</th>
+                  <th class="col-num">13</th>
+                </tr>
+                <tr>
+                  <th rowspan="2">DATE<br>(dd/mm/yyyy)</th>
+                  <th colspan="2">DEPARTURE</th>
+                  <th colspan="2">ARRIVAL</th>
+                  <th colspan="2">AIRCRAFT</th>
+                  <th colspan="2">SINGLE-PILOT TIME</th>
+                  <th rowspan="2">MULTI-PILOT<br>TIME</th>
+                  <th rowspan="2">TOTAL TIME<br>OF FLIGHT</th>
+                  <th rowspan="2">NAME PIC</th>
+                  <th colspan="2">TAKE-OFFS</th>
+                  <th colspan="2">LANDINGS</th>
+                  <th colspan="2">OPERATIONAL<br>CONDITION TIME</th>
+                  <th colspan="4">PILOT FUNCTION TIME</th>
+                  <th rowspan="2">FSTD<br>SESSION</th>
+                  <th rowspan="2">REMARKS AND<br>ENDORSEMENTS</th>
+                </tr>
+                <tr>
+                  <th>PLACE</th>
+                  <th>TIME</th>
+                  <th>PLACE</th>
+                  <th>TIME</th>
+                  <th>MAKE, MODEL,<br>VARIANT</th>
+                  <th>REGIS-<br>TRATION</th>
+                  <th>SE</th>
+                  <th>ME</th>
+                  <th>DAY</th>
+                  <th>NIGHT</th>
+                  <th>DAY</th>
+                  <th>NIGHT</th>
+                  <th>NIGHT</th>
+                  <th>IFR</th>
+                  <th>PIC</th>
+                  <th>CO-PILOT</th>
+                  <th>DUAL</th>
+                  <th>INSTR.</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHTML}
+                ${renderTotalsRow('TOTAL OF THIS PAGE', pageTotals)}
+                ${renderTotalsRow('TOTAL OF PREVIOUS PAGES', prevTotals)}
+                ${renderTotalsRow('TOTAL TIME', cumTotals)}
+              </tbody>
+            </table>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 7pt;">
+              <div style="color: #475569;">
+                Generated in compliance with Commission Regulation (EU) No 1178/2011 — AMC1 FCL.050
+              </div>
+              <div style="text-align: right; min-width: 260px;">
+                <div style="font-style: italic; margin-bottom: 14px;">I certify that the entries in this log are true:</div>
+                <div style="border-top: 1px solid #000; padding-top: 2px; font-weight: 700; text-align: center;">PILOT'S SIGNATURE</div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        prevTotals = cumTotals;
+        return sheetHTML;
+      });
+
+      container.innerHTML = htmlPages.join('');
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        info: 'bg-slate-800 text-white border-slate-700'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    function initLogbookApp() {
+      const confirmBtn = document.getElementById('confirm-action-btn');
+      if (confirmBtn) {
+        confirmBtn.onclick = () => {
+          if (typeof confirmCallback === 'function') {
+            confirmCallback();
+          }
+          closeConfirmModal();
+        };
+      }
+
+      loadState();
+      refreshAll();
+    }
+
+    Object.assign(window, {
+      switchTab,
+      toggleTheme,
+      toggleSortOrder,
+      openFlightModal,
+      closeFlightModal,
+      autoCalcDuration,
+      saveFlightForm,
+      requestDeleteFlight,
+      requestConfirmLoadSample,
+      requestConfirmClearAll,
+      exportPortableHTML,
+      exportJSON,
+      exportCSV,
+      handleFileImport,
+      saveProfileSettings,
+      renderFlightsTable,
+      renderPrintView,
+      closeConfirmModal
+    });
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initLogbookApp, { once: true });
+    } else {
+      initLogbookApp();
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBLXzJZAygFEKawgsN3Z3qzejw4CrOBCgU",
+      authDomain: "electronic-pilot-logbook.firebaseapp.com",
+      projectId: "electronic-pilot-logbook",
+      storageBucket: "electronic-pilot-logbook.firebasestorage.app",
+      messagingSenderId: "799728239362",
+      appId: "1:799728239362:web:66d9715625fbc74d4b781b"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const APP_ID = 'electronic-pilot-logbook';
+
+    let currentUser = null;
+    let isRegisterMode = false;
+
+    const getUserDocRef = (uid) => doc(db, 'artifacts', APP_ID, 'users', uid, 'logbook', 'main');
+
+    window.toggleAuthMode = function() {
+      isRegisterMode = !isRegisterMode;
+      document.getElementById('auth-subtitle').textContent = isRegisterMode
+        ? 'Create your private pilot logbook account'
+        : 'Sign in to access your private cloud logbook';
+      document.getElementById('auth-submit-btn').textContent = isRegisterMode ? 'Create Account' : 'Sign In';
+      document.getElementById('auth-toggle-text').textContent = isRegisterMode
+        ? 'Already have an account?'
+        : "Don't have an account?";
+      document.getElementById('auth-toggle-btn').textContent = isRegisterMode ? 'Sign in' : 'Create one';
+      document.getElementById('auth-error').classList.add('hidden');
+    };
+
+    window.handleAuthSubmit = async function(event) {
+      event.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const errBox = document.getElementById('auth-error');
+      const btn = document.getElementById('auth-submit-btn');
+
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+
+      try {
+        if (isRegisterMode) {
+          await createUserWithEmailAndPassword(auth, email, password);
+          showToast('Account created! Welcome aboard.', 'success');
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+          showToast('Signed in successfully.', 'success');
+        }
+      } catch (err) {
+        errBox.textContent = err.message || 'Authentication failed.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.logoutUser = async function() {
+      try {
+        await signOut(auth);
+        showToast('Signed out.', 'info');
+      } catch (err) {
+        showToast('Error signing out: ' + err.message, 'error');
+      }
+    };
+
+    async function syncToCloud() {
+      if (!currentUser) return;
+      try {
+        await setDoc(getUserDocRef(currentUser.uid), {
+          profile,
+          flights,
+          updatedAt: new Date().toISOString()
+        });
+      } catch (err) {
+        console.error('Firestore sync error:', err);
+        showToast('Cloud sync error: ' + err.message, 'error');
+      }
+    }
+
+    const origSaveFlights = window.saveFlights;
+    window.saveFlights = function() {
+      origSaveFlights();
+      syncToCloud();
+    };
+
+    const origSaveProfileSettings = window.saveProfileSettings;
+    window.saveProfileSettings = function() {
+      origSaveProfileSettings();
+      syncToCloud();
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      const overlay = document.getElementById('auth-overlay');
+      const logoutBtn = document.getElementById('logout-btn');
+
+      if (!user) {
+        overlay.classList.remove('hidden');
+        logoutBtn.classList.add('hidden');
+        return;
+      }
+
+      overlay.classList.add('hidden');
+      logoutBtn.classList.remove('hidden');
+
+      try {
+        const snap = await getDoc(getUserDocRef(user.uid));
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.profile) {
+            profile = { ...profile, ...data.profile };
+            localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+            updateProfileUI();
+          }
+          if (Array.isArray(data.flights)) {
+            flights = data.flights.map((item, idx) => sanitizeFlightRecord(item, idx));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(flights));
+          }
+          refreshAll();
+          showToast('Cloud logbook loaded.', 'success');
+        } else {
+          // First time this user logs in: push any local flights up to their cloud doc
+          await syncToCloud();
+        }
+      } catch (err) {
+        console.error('Error loading from Firestore:', err);
+        showToast('Error loading cloud data: ' + err.message, 'error');
+      }
+    });
+  </script>
+</body>
+</html>
