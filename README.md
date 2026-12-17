@@ -1,2 +1,2 @@
-# eflightlogbook
-EASA Part-FCL.050 compliant Electronic Flight Logbook 
+# epilotlogbook
+EASA Part-FCL.050 compliant Electronic Pilot Logbook 
