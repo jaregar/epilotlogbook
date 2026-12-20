@@ -374,10 +374,10 @@
       </div>
 
       <!-- Main Flights Table -->
-      <div class="overflow-x-auto">
+      <div class="overflow-auto max-h-[70vh]">
         <table class="w-full text-left border-collapse text-xs sm:text-sm">
-          <thead>
-            <tr class="bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider">
+          <thead class="sticky top-0 z-20 bg-slate-50 dark:bg-slate-800 shadow-sm">
+            <tr class="bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700 text-[11px] uppercase tracking-wider">
               <th class="py-3 px-3 font-semibold">#</th>
               <th class="py-3 px-3 font-semibold">Date</th>
               <th class="py-3 px-3 font-semibold">Departure / Arrival</th>
@@ -448,9 +448,9 @@
     </div>
 
     <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-      <h2 class="text-base font-bold text-slate-800 dark:text-white">Import Flights (MyFlightbook CSV, EASA CSV, or JSON Backup)</h2>
+      <h2 class="text-base font-bold text-slate-800 dark:text-white">Import Flights (CSV or JSON Backup)</h2>
       <p class="text-xs text-slate-500 dark:text-slate-400">
-        You can import CSV files exported from MyFlightbook (in <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">HH:MM</code> or decimal format) or restore a full <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">.json</code> backup from this app.
+        You can import CSV files (<button type="button" onclick="openCsvHelpModal()" class="text-sky-600 dark:text-sky-400 font-semibold hover:underline cursor-pointer">view help</button>, in <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">HH:MM</code> or decimal format) or restore a full <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">.json</code> backup from this app.
       </p>
       <div class="flex flex-wrap items-center gap-4 pt-2">
         <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold cursor-pointer shadow-sm">
@@ -461,6 +461,12 @@
           <option value="replace">Replace current logbook with file</option>
           <option value="append">Append flights to existing logbook</option>
         </select>
+        <button type="button" onclick="openCsvHelpModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold cursor-pointer shadow-sm transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Help
+        </button>
       </div>
     </div>
 
@@ -624,6 +630,55 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- CSV IMPORT HELP MODAL -->
+  <div id="csv-help-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">CSV Import — Required Column Names</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Your CSV file should include a header row (comma-separated) with these exact column names.</p>
+        </div>
+        <button type="button" onclick="closeCsvHelpModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono-num">
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">1.</span> Date <span class="font-sans text-[10px] text-slate-500">(YYYY-MM-DD)</span></div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">2.</span> Departure Place</div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">3.</span> Departure Time <span class="font-sans text-[10px] text-slate-500">(HH:MM)</span></div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">4.</span> Arrival Place</div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">5.</span> Arrival Time <span class="font-sans text-[10px] text-slate-500">(HH:MM)</span></div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">6.</span> Model</div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">7.</span> Tail Number</div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">8.</span> Single Pilot SE</div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">9.</span> Single Pilot ME</div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">10.</span> Multi Pilot</div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">11.</span> Cross Country</div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">12.</span> Total Flight Time</div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">13.</span> Name PIC</div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">14.</span> Day Takeoffs</div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">15.</span> Night Takeoffs</div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">16.</span> Day Landings</div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">17.</span> Night Landings</div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">18.</span> Night</div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">19.</span> IFR</div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">20.</span> PIC</div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">21.</span> Co-Pilot</div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">22.</span> Dual Received</div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">23.</span> Instructor</div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">24.</span> FSTD Type</div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">25.</span> FSTD Time</div>
+        <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><span class="text-slate-400">26.</span> Comments <span class="font-sans text-[10px] text-slate-500">(or Remarks)</span></div>
+      </div>
+      <div class="text-[11px] text-slate-500 dark:text-slate-400 bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 rounded-xl p-3">
+        <strong>Tip:</strong> The easiest way to get the exact template is to click <strong>Export CSV</strong> from the Logbook or Backup section and use that file as your starting point. Times can be in <code class="font-mono-num">HH:MM</code> (e.g. <code class="font-mono-num">1:30</code>) or decimal format (e.g. <code class="font-mono-num">1.5</code>).
+      </div>
+      <div class="flex justify-end pt-2">
+        <button type="button" onclick="closeCsvHelpModal()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+          Close
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1792,6 +1847,14 @@
       confirmCallback = null;
     }
 
+    function openCsvHelpModal() {
+      document.getElementById('csv-help-modal').classList.remove('hidden');
+    }
+
+    function closeCsvHelpModal() {
+      document.getElementById('csv-help-modal').classList.add('hidden');
+    }
+
     function initLogbookApp() {
       const confirmBtn = document.getElementById('confirm-action-btn');
       if (confirmBtn) {
@@ -1825,7 +1888,9 @@
       saveProfileSettings,
       renderFlightsTable,
       renderPrintView,
-      closeConfirmModal
+      closeConfirmModal,
+      openCsvHelpModal,
+      closeCsvHelpModal
     });
 
     if (document.readyState === 'loading') {
